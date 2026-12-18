@@ -14,7 +14,11 @@ plugins {
 
 android {
     namespace "de.psdev.devdrawer"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId "de.psdev.devdrawer"

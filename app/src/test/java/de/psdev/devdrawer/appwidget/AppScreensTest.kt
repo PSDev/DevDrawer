@@ -2,7 +2,7 @@ package de.psdev.devdrawer.appwidget
 
 import android.content.pm.ActivityInfo
 import android.graphics.drawable.ColorDrawable
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import de.psdev.devdrawer.ui.theme.DevDrawerTheme

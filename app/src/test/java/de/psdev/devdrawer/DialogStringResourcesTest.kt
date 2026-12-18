@@ -2,7 +2,7 @@ package de.psdev.devdrawer
 
 import de.psdev.devdrawer.analytics.AnalyticsOptInCard
 import android.graphics.Color
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import de.psdev.devdrawer.appwidget.SortOrder

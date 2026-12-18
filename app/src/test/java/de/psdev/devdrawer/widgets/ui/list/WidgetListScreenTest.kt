@@ -1,7 +1,7 @@
 package de.psdev.devdrawer.widgets.ui.list
 
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import de.psdev.devdrawer.ui.theme.DevDrawerTheme

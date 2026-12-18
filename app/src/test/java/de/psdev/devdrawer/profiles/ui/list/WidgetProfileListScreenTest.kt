@@ -1,6 +1,6 @@
 package de.psdev.devdrawer.profiles.ui.list
 
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import de.psdev.devdrawer.ui.UiState
 import de.psdev.devdrawer.ui.theme.DevDrawerTheme

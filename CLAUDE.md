@@ -134,4 +134,7 @@ de.psdev.devdrawer/
   `ANDROID_PUBLISHER_CREDENTIALS` env var
 - Firebase services require `google-services.json` in `app/src/debug/` and `app/src/release/` (not committed; injected
   by CI secrets)
-- Versioning is driven by `gradle/versioning.gradle` (git-based version codes)
+- Versioning is CalVer `YY.MM.N-<commit count>-<hash>` (e.g. `26.12.0-208-1871723`, same scheme as LocationSync),
+  computed in `gradle/versioning.gradle` from HEAD's commit date (UTC), the release tags and the commit count; the
+  version code is `1YYMMCCCCC` (1 000 000 000 + YY·10⁷ + MM·10⁵ + commit count). Tag each release with its version name
+  after uploading it, so the next build gets the next `N`; the build needs full git history (`./gradlew printVersion`)

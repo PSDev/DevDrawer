@@ -1,34 +1,62 @@
 import java.text.SimpleDateFormat
 
 ext {
-    buildVersionCode = {
-        final def (String major, String minor, String patch) = project.version.toString().toLowerCase().tokenize('.')
-        final def (String patchVersion, String commitCount) = patch.toLowerCase().tokenize('-')
-
-        final def (Integer majorInt, Integer minorInt, Integer patchInt, Integer commitInt) = [major, minor, patchVersion, commitCount].collect { it.toInteger() }
-
-        final def majorPart = (majorInt * 100000000) // Range 00 - 99
-        final def minorPart = (minorInt * 1000000) // Range 00 - 99
-        final def patchPart = (patchInt * 10000) // Range 00 - 99
-        final def commitPart = commitInt // Range 0000 - 9999
-        majorPart + minorPart + patchPart + commitPart
-    }
-    enhancedVersion = { final int versionMajor, final int versionMinor, final int versionPatch ->
-        // Git commit count
-        final gitHash = gitScmVersion()
-        Integer gitVersion
-        try {
-            gitVersion = "git rev-list HEAD --count".execute([], project.rootDir).text.trim().toInteger()
-        } catch (final e) {
-            logger.warn("Error getting git commit count since last tag: $e")
-            gitVersion = 999
+    // CalVer YY.MM.N-<commit count>-<hash>, all from git: year and month are HEAD's commit date (UTC), so a rebuild
+    // of a commit always gets the same version. N is the release number in that month, from the release tags
+    // (named like the versionName): a tagged commit keeps its tag's N, any other commit gets the next one.
+    calVersion = {
+        String yearMonth = gitOutput('log', '-1', '--format=%cd', '--date=format-local:%Y-%m')
+        if (!yearMonth) {
+            logger.warn("No git commit date, using the build date for the version")
+            final dateFormat = new SimpleDateFormat('yyyy-MM')
+            dateFormat.timeZone = TimeZone.getTimeZone('UTC')
+            yearMonth = dateFormat.format(new Date())
         }
-        "${versionMajor}.${versionMinor}.${versionPatch}-${gitVersion}-${gitHash}"
+        final def (int year, int month) = yearMonth.tokenize('-')*.toInteger()
+        final int yy = year % 100
+        final int commitCount = gitCount('HEAD')
+        final String monthPrefix = "${yy}.${String.format('%02d', month)}"
+        final int micro = releaseNumber(monthPrefix)
+        if (commitCount > 99_999) throw new GradleException("Commit count $commitCount no longer fits the version code")
+        [
+            name: "${monthPrefix}.${micro}-${commitCount}-${gitScmVersion()}",
+            // 1YYMMCCCCC: rises with every month and every commit. The leading 1 000 000 000 keeps it above
+            // 3.x's codes (300000207); Play allows at most 2 100 000 000
+            code: 1_000_000_000 + yy * 10_000_000 + month * 100_000 + commitCount,
+        ]
+    }
+    // N of the release tag on HEAD, else one more than the highest release tag of the month below HEAD (0 for none)
+    releaseNumber = { final String monthPrefix ->
+        final releaseNumbers = { final String... selection ->
+            gitOutput(*(['tag', '--list', "${monthPrefix}.*"] + selection.toList())).readLines()
+                .collect { it.trim().tokenize('-')[0].tokenize('.') }
+                .findAll { it.size() == 3 && it[2].isInteger() }
+                .collect { it[2].toInteger() }
+        }
+        final onHead = releaseNumbers('--points-at', 'HEAD')
+        if (onHead) return onHead.max()
+        final released = releaseNumbers('--merged', 'HEAD')
+        released ? released.max() + 1 : 0
+    }
+    gitCount = { final String... args ->
+        try {
+            gitOutput(*(['rev-list', '--count'] + args.toList())).toInteger()
+        } catch (final e) {
+            logger.warn("Error getting git commit count: $e")
+            999
+        }
     }
     gitScmVersion = {
-        final def command = "git rev-parse --verify --short=7 HEAD"
-        final def process = command.execute([], project.projectDir)
-        process.text.trim()
+        gitOutput('rev-parse', '--verify', '--short=7', 'HEAD')
+    }
+    // Runs git through Gradle's provider API: starting processes directly at configuration time is deprecated (fails in Gradle 11)
+    gitOutput = { final String... args ->
+        providers.exec {
+            workingDir = rootProject.rootDir
+            environment('TZ', 'UTC') // for --date=format-local
+            ignoreExitValue = true // Like before: outside a git checkout the output is just empty
+            commandLine(['git'] + args.toList())
+        }.standardOutput.asText.get().trim()
     }
     getBuildTime = {
         final dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm'Z'")

@@ -17,6 +17,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # full history and tags: the version is built from the commit count and release tags
       - name: set up JDK 21
         uses: actions/setup-java@v6
         with:

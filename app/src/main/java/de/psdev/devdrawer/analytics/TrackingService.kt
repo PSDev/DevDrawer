@@ -40,7 +40,10 @@ class TrackingService @Inject constructor(
         OnSharedPreferenceChangeListener { sharedPreferences, key ->
             logger.info { "Preference changed: $key" }
             when (key) {
-                PREF_KEY_OPTED_IN -> {
+                PREF_KEY_OPTED_IN -> if (!sharedPreferences.contains(key)) {
+                    // Expired (see checkOptIn): not an answer, so the question stays open.
+                    updateAnalyticsCollection(false)
+                } else {
                     val value = sharedPreferences.getBoolean(key, false)
                     sharedPreferences.edit {
                         putLong(PREF_KEY_OPTED_IN_TIME, System.currentTimeMillis())
@@ -77,7 +80,13 @@ class TrackingService @Inject constructor(
                 if (sharedPreferences.getBoolean(PREF_KEY_OPTED_IN, false)) OptInStatus.OPT_IN else OptInStatus.OPT_OUT
             } else OptInStatus.UNKNOWN
 
-            if (status == OptInStatus.UNKNOWN || (status == OptInStatus.OPT_IN && optInTooOld)) {
+            val isExpired = status == OptInStatus.OPT_IN && optInTooOld
+            if (isExpired) {
+                // Forget the old answer: nothing is collected until there is a new one, and allowing again is a change
+                // the listener hears about. Saving the same value again would not notify it.
+                sharedPreferences.edit { remove(PREF_KEY_OPTED_IN) }
+            }
+            if (status == OptInStatus.UNKNOWN || isExpired) {
                 _needsOptIn.value = true
             }
         } else {

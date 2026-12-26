@@ -283,6 +283,25 @@ class WidgetProfileEditorViewModelTest {
     }
 
     @Test
+    fun `given a new profile left untouched but chosen for a widget, when the editor closes, then the profile is kept`() = runTest {
+        // Given: the widget got the profile in another tab while the editor stayed open
+        database.packageFilterDao().delete(signatureFilter)
+        val (viewModel, store) = ownedViewModel(isNew = true)
+        val collector = backgroundScope.launch { viewModel.state.collect {} }
+        viewModel.state.first { it.widgetProfile != null && it.packageFilters.isEmpty() }
+        database.widgetDao().insert(Widget(id = 1, name = "Work apps", color = 0, profileId = "p1"))
+        collector.cancel()
+
+        // When (runTest also fails on an exception in the background write)
+        viewModel.onEditorHidden()
+        store.clear()
+        withContext(Dispatchers.Default) { delay(300) }
+
+        // Then
+        assertEquals("Mine", database.widgetProfileDao().findById("p1")?.name)
+    }
+
+    @Test
     fun `given an existing empty profile, when the editor closes, then it is kept`() = runTest {
         // Given
         database.packageFilterDao().delete(signatureFilter)

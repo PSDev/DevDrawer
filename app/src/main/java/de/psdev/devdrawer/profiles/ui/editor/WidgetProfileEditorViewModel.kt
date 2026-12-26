@@ -2,6 +2,7 @@ package de.psdev.devdrawer.profiles.ui.editor
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.room.withTransaction
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -126,16 +127,21 @@ class WidgetProfileEditorViewModel @AssistedInject constructor(
     /**
      * The editor was closed for good (its back stack entry is gone): discard a new profile that was left untouched
      * (no filters, no name typed), so backing out of "Create new profile" leaves nothing behind. Not done when the
-     * editor is merely hidden, e.g. by switching tabs, since it comes back.
+     * editor is merely hidden, e.g. by switching tabs, since it comes back. A widget may have been given the profile
+     * meanwhile; it is kept then, as deleting it would violate the widget's foreign key.
      */
     override fun onCleared() {
         if (!isNew || !widgetNameState.value.isNullOrBlank()) return
         // viewModelScope is already cancelled here; the write must still happen, after any pending ones.
         CoroutineScope(Dispatchers.IO).launch {
             writeMutex.withLock {
-                val profile = database.widgetProfileDao().findById(profileId) ?: return@withLock
-                if (database.packageFilterDao().findAllByProfile(profileId).isEmpty()) {
-                    database.widgetProfileDao().delete(profile)
+                // In one transaction, so no widget can take the profile between the check and the deletion.
+                database.withTransaction {
+                    val profile = database.widgetProfileDao().findById(profileId) ?: return@withTransaction
+                    val isUnused = database.widgetDao().findAllByProfileId(profileId).isEmpty()
+                    if (isUnused && database.packageFilterDao().findAllByProfile(profileId).isEmpty()) {
+                        database.widgetProfileDao().delete(profile)
+                    }
                 }
             }
         }

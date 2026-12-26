@@ -2,6 +2,8 @@ package de.psdev.devdrawer.widgets.ui.setup
 
 import android.graphics.drawable.Drawable
 import androidx.compose.runtime.Immutable
+import de.psdev.devdrawer.database.FilterType
+import de.psdev.devdrawer.database.PackageFilter
 import de.psdev.devdrawer.profiles.ProfileWithAppCount
 
 enum class SetupSource { MY_APPS, PATTERN, PROFILE }
@@ -30,10 +32,17 @@ data class WidgetSetupState(
     /** Done was tapped and the profile and widget are being saved. */
     val isSaving: Boolean = false
 ) {
+    private val isPatternValid: Boolean =
+        PackageFilter(type = FilterType.PACKAGE_NAME, filter = pattern.trim(), profileId = "").isValidPattern
+
+    /** Something was entered that can't be used as a pattern; an empty field is not an error yet. */
+    val showsPatternError: Boolean
+        get() = pattern.isNotBlank() && !isPatternValid
+
     val canFinish: Boolean
         get() = !isSaving && when (source) {
             SetupSource.MY_APPS -> selectedPackageName != null
-            SetupSource.PATTERN -> pattern.isNotBlank()
+            SetupSource.PATTERN -> isPatternValid
             SetupSource.PROFILE -> selectedProfileId != null
         }
 }

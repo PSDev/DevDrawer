@@ -50,9 +50,15 @@ The number follows the choice.
 
 - Test: `WidgetSetupViewModelTest` › `given nothing chosen, when an app is picked, then the count covers every app with its key`
 
-### SUP-7 "Done" needs a choice
+### SUP-7 "Done" needs a choice, and a pattern has to be valid
+
+An invalid one is marked as such.
 
 - Test: `WidgetSetupViewModelTest` › `given nothing chosen, when an app is picked, then the count covers every app with its key`
+- Test: `WidgetSetupViewModelTest` › `given an invalid package pattern, when finishing, then nothing is saved`
+- Test: `WidgetSetupScreenTest` › `given an invalid pattern, when shown, then it says so and Done is disabled`
+- Test: `WidgetSetupScreenTest` › `given a valid pattern that matches no app yet, when shown, then Done is enabled`
+- Test: `WidgetSetupScreenTest` › `given no pattern yet, when shown, then Done is disabled without an error`
 
 ### SUP-8 An app or a pattern creates a new profile
 

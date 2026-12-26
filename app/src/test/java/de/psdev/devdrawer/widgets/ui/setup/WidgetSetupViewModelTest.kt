@@ -18,6 +18,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -162,6 +163,27 @@ class WidgetSetupViewModelTest {
         val filter = filterRepository.findAllByProfile(profile.id).single()
         assertEquals(FilterType.PACKAGE_NAME, filter.type)
         assertEquals("com.yourcompany.*", filter.filter)
+    }
+
+    @Test
+    fun `given an invalid package pattern, when finishing, then nothing is saved`() = runTest {
+        // Given
+        val viewModel = createViewModel()
+        backgroundScope.launch { viewModel.state.collect {} }
+        advanceUntilIdle()
+        viewModel.onPatternChanged("com.(")
+        advanceUntilIdle()
+
+        // When
+        var done: Widget? = null
+        viewModel.finish { done = it }
+        advanceUntilIdle()
+
+        // Then
+        assertFalse(viewModel.state.value.canFinish)
+        assertNull(done)
+        assertNull(widgetRepository.findById(5))
+        assertEquals(listOf(existingProfile), profileRepository.findAll())
     }
 
     @Test

@@ -39,6 +39,18 @@ class AnalyticsOptInCardTest {
     }
 
     @Test
+    fun `given the card, when shown, then it says what is shared`() {
+        // Given / When
+        composeTestRule.setContent {
+            DevDrawerTheme { AnalyticsOptInCard(onOptIn = {}, onOptOut = {}) }
+        }
+
+        // Then
+        composeTestRule.onNodeWithText("how you use the app, for example when you create or delete a profile", substring = true).assertExists()
+        composeTestRule.onNodeWithText("screens", substring = true).assertDoesNotExist()
+    }
+
+    @Test
     fun `given the card, when shown, then it explains the choice and both answers work right away`() {
         // Given
         val answers = mutableListOf<String>()

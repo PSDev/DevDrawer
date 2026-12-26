@@ -44,6 +44,7 @@ class DialogStringResourcesTest {
         // Then
         assertTexts("Nutzungsanalyse", "Erlauben", "Nein danke")
         composeTestRule.onNodeWithText("Keine personenbezogenen Daten", substring = true).assertExists()
+        composeTestRule.onNodeWithText("wie du die App nutzt, zum Beispiel wenn du ein Profil anlegst oder löschst", substring = true).assertExists()
     }
 
     @Test

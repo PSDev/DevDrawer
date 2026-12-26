@@ -65,6 +65,6 @@ class SettingsScreenTest {
 
         // Then
         composeTestRule.onNodeWithText("Share usage analytics").assertExists()
-        composeTestRule.onNodeWithText("Which screens you open, via Firebase Analytics. No personal data. Crash reports are sent either way.").assertExists()
+        composeTestRule.onNodeWithText("How you use the app, for example when you create or delete a profile, via Firebase Analytics. No personal data. Crash reports are sent either way.").assertExists()
     }
 }

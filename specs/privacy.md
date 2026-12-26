@@ -53,3 +53,15 @@ collected until the user answers. A "No thanks" does not expire.
 - Test: `TrackingServiceTest` › `given an expired opt-in, when declining, then the question is gone for good and nothing is collected`
 - Test: `TrackingServiceTest` › `given an old decline, when checking it, then the question does not return`
 - Test: `TrackingServiceTest` › `given a recent opt-in, when checking it, then the question does not return`
+
+### PRI-8 The app says what it shares before the user allows it
+
+The card and the setting say that it is about how the app is used, with creating and deleting profiles as the example.
+These are the only actions the app reports itself. Firebase adds general data, such as the start of a session and the
+device model. Opened screens are not reported.
+
+- Test: `AnalyticsOptInCardTest` › `given the card, when shown, then it says what is shared`
+- Test: `SettingsScreenTest` › `given analytics are offered, when shown, then the switch explains what is shared`
+- Test: `DialogStringResourcesTest` › `given a German locale, when showing the analytics opt-in card, then it reads German`
+- By hand: allow analytics, open every page, then create and delete a profile. Firebase DebugView shows
+  `widget_profile_created` and `widget_profile_deleted`, and no `screen_view`.

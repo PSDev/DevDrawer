@@ -63,13 +63,6 @@ class TrackingService @Inject constructor(
         firebaseAnalytics.logEvent(name) {}
     }
 
-    fun trackScreen(clazz: Class<*>, name: String) {
-        firebaseAnalytics.logEvent(FirebaseAnalytics.Event.SCREEN_VIEW) {
-            param(FirebaseAnalytics.Param.SCREEN_NAME, name)
-            param(FirebaseAnalytics.Param.SCREEN_CLASS, clazz.simpleName)
-        }
-    }
-
     suspend fun checkOptIn() {
         if (remoteConfigService.getBoolean(CONFIG_KEY_ENABLED)) {
             val optInTime = sharedPreferences.getLong(PREF_KEY_OPTED_IN_TIME, 0L)

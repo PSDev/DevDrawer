@@ -19,12 +19,14 @@ It gets the name "Profile" and a number.
 
 ### PRO-3 A new profile left untouched is discarded
 
-This applies if the editor is closed without a filter or a new name. Switching to another tab does not close it.
+This applies if the editor is closed without a filter or a new name. Switching to another tab does not close it. A
+profile that a widget uses by then is kept, see PRO-6.
 
 - Test: `WidgetProfileEditorViewModelTest` › `given a new profile left untouched, when the editor closes, then the profile is discarded`
 - Test: `WidgetProfileEditorViewModelTest` › `given a new profile left untouched, when the editor is only hidden by a tab switch, then the profile is kept`
 - Test: `WidgetProfileEditorViewModelTest` › `given a new profile with a filter, when the editor closes, then the profile is kept`
 - Test: `WidgetProfileEditorViewModelTest` › `given a new profile that was only renamed, when the editor closes, then the profile is kept`
+- Test: `WidgetProfileEditorViewModelTest` › `given a new profile left untouched but chosen for a widget, when the editor closes, then the profile is kept`
 - Test: `WidgetProfileEditorViewModelTest` › `given an existing empty profile, when the editor closes, then it is kept`
 
 ### PRO-4 A profile can be duplicated

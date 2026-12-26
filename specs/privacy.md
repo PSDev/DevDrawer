@@ -8,8 +8,8 @@ The text for users is in [PRIVACY.md](../PRIVACY.md).
 
 ### PRI-2 The question waits on the Widgets tab
 
-A card asks for permission. It does not interrupt anything, above all not the setup of a widget. It is gone after the
-first answer, whichever it is.
+A card asks for permission. It does not interrupt anything, above all not the setup of a widget. It is gone after either
+answer.
 
 - Test: `AnalyticsOptInCardTest` › `given a pending opt-in, when on the Widgets tab, then the card is shown`
 - Test: `AnalyticsOptInCardTest` › `given a pending opt-in, when setting up a widget or elsewhere, then nothing interrupts`
@@ -42,3 +42,14 @@ decide about them.
 - Test: `SettingsScreenTest` › `given analytics are offered, when shown, then the switch explains what is shared`
 - Test: `AnalyticsOptInCardTest` › `given the card, when shown, then it explains the choice and both answers work right away`
 - By hand: leave analytics off, cause a crash and open the app again. Firebase Crashlytics shows the crash.
+
+### PRI-7 An opt-in that is too old has to be renewed
+
+The date is set remotely. The card appears again on the Widgets tab, and either answer counts from then on. Nothing is
+collected until the user answers. A "No thanks" does not expire.
+
+- Test: `TrackingServiceTest` › `given an expired opt-in, when checking it, then the question returns and nothing is collected`
+- Test: `TrackingServiceTest` › `given an expired opt-in, when allowing again, then the question is gone for good and analytics are collected`
+- Test: `TrackingServiceTest` › `given an expired opt-in, when declining, then the question is gone for good and nothing is collected`
+- Test: `TrackingServiceTest` › `given an old decline, when checking it, then the question does not return`
+- Test: `TrackingServiceTest` › `given a recent opt-in, when checking it, then the question does not return`

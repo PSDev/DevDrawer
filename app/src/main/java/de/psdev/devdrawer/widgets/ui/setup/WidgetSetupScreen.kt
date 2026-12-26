@@ -128,7 +128,13 @@ fun WidgetSetup(
                         value = state.pattern,
                         onValueChange = onPatternChanged,
                         singleLine = true,
+                        isError = state.showsPatternError,
                         label = { Text(stringResource(R.string.packagefilter)) },
+                        supportingText = if (state.showsPatternError) {
+                            { Text(stringResource(R.string.pattern_invalid)) }
+                        } else {
+                            null
+                        },
                         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii)
                     )
                 }

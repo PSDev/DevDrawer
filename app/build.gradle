@@ -54,6 +54,8 @@ android {
             all {
                 // Robolectric reaches into FileDescriptor internals, which Java 17+ only allows when opened explicitly.
                 jvmArgs '--add-opens=java.base/java.io=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.access=ALL-UNNAMED'
+                // SpecsTest reads them, so a changed spec has to run the tests again.
+                inputs.dir(rootProject.file('specs')).withPropertyName('specs').withPathSensitivity(PathSensitivity.RELATIVE)
             }
         }
     }

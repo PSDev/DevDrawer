@@ -13,6 +13,13 @@ app filtering by package name/signature/regex, and dark mode.
 - **Language**: Kotlin | **JVM target**: 21 (JDK 21 toolchain; CI uses Temurin 21)
 - **Debug build suffix**: `.debug` (so debug and release can coexist on device)
 
+## Specs
+
+[specs/](specs/README.md) describes how the app behaves, one file per feature with numbered requirements. For new or
+changed behaviour, change the spec first, then the test, then the code. The format and rules are in `specs/README.md`;
+`SpecsTest` checks the numbers and that the tests named there exist. Refactorings, dependency updates and build changes
+need no spec.
+
 ## Common Commands
 
 ```bash

@@ -1,0 +1,44 @@
+# Privacy
+
+The text for users is in [PRIVACY.md](../PRIVACY.md).
+
+### PRI-1 Analytics are off until the user allows them
+
+- By hand: after a new installation, Firebase DebugView shows no events before "Allow" is tapped.
+
+### PRI-2 The question waits on the Widgets tab
+
+A card asks for permission. It does not interrupt anything, above all not the setup of a widget. It is gone after the
+first answer, whichever it is.
+
+- Test: `AnalyticsOptInCardTest` › `given a pending opt-in, when on the Widgets tab, then the card is shown`
+- Test: `AnalyticsOptInCardTest` › `given a pending opt-in, when setting up a widget or elsewhere, then nothing interrupts`
+- Test: `AnalyticsOptInCardTest` › `given no pending opt-in, when on the Widgets tab, then the card is hidden`
+- Test: `AnalyticsOptInCardTest` › `given the card, when shown, then it explains the choice and both answers work right away`
+- By hand: after a new installation, tap "No thanks". The card is gone and does not come back at the next start.
+
+### PRI-3 The decision can be changed in the settings
+
+- Test: `SettingsScreenTest` › `given analytics are offered, when shown, then the switch explains what is shared`
+- By hand: turn the switch off. Firebase DebugView shows no more events.
+
+### PRI-4 Analytics can be turned off remotely for everyone
+
+Then nothing is collected, whatever the user chose, and neither the card nor the setting is shown. This takes effect
+once the app has fetched the change, which can take hours.
+
+- By hand: turn off `feature_analytics_enabled` in Firebase Remote Config and open a debug build, which fetches changes
+  within seconds.
+
+### PRI-5 The advertising ID is never used
+
+- By hand: the manifest of the built app has no permission for it (`AD_ID`, `ACCESS_ADSERVICES_AD_ID`).
+
+### PRI-6 Crash and performance reports do not depend on this choice
+
+They are always sent, and the setting says so for crash reports. The card does not mention them, because it does not
+decide about them.
+
+- Test: `SettingsScreenTest` › `given analytics are offered, when shown, then the switch explains what is shared`
+- Test: `AnalyticsOptInCardTest` › `given the card, when shown, then it explains the choice and both answers work right away`
+- By hand: leave analytics off, cause a crash and open the app again. Firebase Crashlytics shows the crash.

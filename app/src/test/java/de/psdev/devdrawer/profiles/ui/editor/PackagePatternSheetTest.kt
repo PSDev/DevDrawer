@@ -111,8 +111,8 @@ class PackagePatternSheetTest {
         assertEquals("com.mycompany.*", added)
     }
 
-    @Test
     @Config(qualifiers = "w360dp-h400dp")
+    @Test
     fun `given little room and many matches, when shown, then Add is still visible`() {
         // Given: about the height that the keyboard leaves
         val apps = (1..5).map { app("App $it", "com.example.app$it") }

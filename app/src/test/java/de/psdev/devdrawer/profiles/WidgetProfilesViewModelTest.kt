@@ -1,6 +1,7 @@
 package de.psdev.devdrawer.profiles
 
 import de.psdev.devdrawer.MainDispatcherRule
+import de.psdev.devdrawer.analytics.TrackingService
 import de.psdev.devdrawer.appwidget.PackageHashInfo
 import de.psdev.devdrawer.database.FilterType
 import de.psdev.devdrawer.database.PackageFilter
@@ -13,6 +14,7 @@ import de.psdev.devdrawer.fakes.FakeWidgetRepository
 import de.psdev.devdrawer.ui.UiState
 import de.psdev.devdrawer.widgets.IWidgetRepository
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -40,6 +42,7 @@ class WidgetProfilesViewModelTest {
     private val profile2 = WidgetProfile(id = "p2", name = "Profile 2")
     private val filter1 = PackageFilter(id = "f1", type = FilterType.PACKAGE_NAME, filter = "com.example.*", profileId = "p1")
 
+    private val trackingService = mockk<TrackingService>(relaxed = true)
     private lateinit var profileRepository: FakeWidgetProfileRepository
     private lateinit var filterRepository: FakePackageFilterRepository
 
@@ -61,7 +64,7 @@ class WidgetProfilesViewModelTest {
                     PackageHashInfo("com.example.b", 1, 1, "k") to "B"
                 )
             ),
-            trackingService = mockk(relaxed = true)
+            trackingService = trackingService
         )
     }
 
@@ -172,6 +175,21 @@ class WidgetProfilesViewModelTest {
         assertNotNull(created)
         assertEquals("Profile 3", created?.name)
         assertEquals(3, viewModel.summaries().size)
+    }
+
+    @Test
+    fun `given a new profile, when it is created, then it is not reported before its editor closes`() = runTest {
+        // Given
+        val viewModel = createViewModel()
+
+        // When
+        var created: WidgetProfile? = null
+        viewModel.createNewProfile { created = it }
+        advanceUntilIdle()
+
+        // Then
+        assertNotNull(created)
+        verify(exactly = 0) { trackingService.trackAction(any()) }
     }
 
     @Test

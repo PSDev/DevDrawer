@@ -60,8 +60,13 @@ The card and the setting say that it is about how the app is used, with creating
 These are the only actions the app reports itself. Firebase adds general data, such as the start of a session and the
 device model. Opened screens are not reported.
 
+A new profile counts as created once its editor is closed. One that is discarded, see PRO-3, is not reported.
+
 - Test: `AnalyticsOptInCardTest` › `given the card, when shown, then it says what is shared`
 - Test: `SettingsScreenTest` › `given analytics are offered, when shown, then the switch explains what is shared`
 - Test: `DialogStringResourcesTest` › `given a German locale, when showing the analytics opt-in card, then it reads German`
-- By hand: allow analytics, open every page, then create and delete a profile. Firebase DebugView shows
+- Test: `WidgetProfilesViewModelTest` › `given a new profile, when it is created, then it is not reported before its editor closes`
+- Test: `WidgetProfileEditorViewModelTest` › `given a new profile left untouched, when the editor closes, then the profile is discarded`
+- Test: `WidgetProfileEditorViewModelTest` › `given a new profile with a filter, when the editor closes, then it is reported as created once`
+- By hand: allow analytics, open every page, then create a profile with a filter and delete it. Firebase DebugView shows
   `widget_profile_created` and `widget_profile_deleted`, and no `screen_view`.

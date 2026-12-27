@@ -7,6 +7,8 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.psdev.devdrawer.analytics.Events
+import de.psdev.devdrawer.analytics.TrackingService
 import de.psdev.devdrawer.apps.IAppsService
 import de.psdev.devdrawer.apps.comparator
 import de.psdev.devdrawer.apps.matching
@@ -40,7 +42,8 @@ class WidgetProfileEditorViewModel @AssistedInject constructor(
     @Assisted private val isNew: Boolean,
     private val database: DevDrawerDatabase,
     private val packageFilterRepository: IPackageFilterRepository,
-    private val appsService: IAppsService
+    private val appsService: IAppsService,
+    private val trackingService: TrackingService
 ) : ViewModel() {
 
     @AssistedFactory
@@ -128,23 +131,27 @@ class WidgetProfileEditorViewModel @AssistedInject constructor(
      * The editor was closed for good (its back stack entry is gone): discard a new profile that was left untouched
      * (no filters, no name typed), so backing out of "Create new profile" leaves nothing behind. Not done when the
      * editor is merely hidden, e.g. by switching tabs, since it comes back. A widget may have been given the profile
-     * meanwhile; it is kept then, as deleting it would violate the widget's foreign key.
+     * meanwhile; it is kept then, as deleting it would violate the widget's foreign key. Only a kept profile is reported
+     * as created.
      */
     override fun onCleared() {
-        if (!isNew || !widgetNameState.value.isNullOrBlank()) return
+        if (!isNew) return
+        val wasNamed = !widgetNameState.value.isNullOrBlank()
         // viewModelScope is already cancelled here; the write must still happen, after any pending ones.
         CoroutineScope(Dispatchers.IO).launch {
-            writeMutex.withLock {
-                // In one transaction, so no widget can take the profile between the check and the deletion.
-                database.withTransaction {
-                    val profile = database.widgetProfileDao().findById(profileId) ?: return@withTransaction
-                    val isUnused = database.widgetDao().findAllByProfileId(profileId).isEmpty()
-                    if (isUnused && database.packageFilterDao().findAllByProfile(profileId).isEmpty()) {
-                        database.widgetProfileDao().delete(profile)
-                    }
-                }
-            }
+            val isKept = writeMutex.withLock { keepOrDiscard(wasNamed) }
+            if (isKept) trackingService.trackAction(Events.PROFILE_CREATED)
         }
+    }
+
+    /** Whether the new profile still exists afterwards. In one transaction, so no widget can take it before the deletion. */
+    private suspend fun keepOrDiscard(wasNamed: Boolean): Boolean = database.withTransaction {
+        val profile = database.widgetProfileDao().findById(profileId) ?: return@withTransaction false
+        val isUntouched = !wasNamed &&
+            database.widgetDao().findAllByProfileId(profileId).isEmpty() &&
+            database.packageFilterDao().findAllByProfile(profileId).isEmpty()
+        if (isUntouched) database.widgetProfileDao().delete(profile)
+        !isUntouched
     }
 
     fun addPackageFilter(packageFilter: PackageFilter) {

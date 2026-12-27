@@ -129,8 +129,8 @@ de.psdev.devdrawer/
 
 ## Build & Release
 
-- Dependency versions are managed in the version catalog `gradle/libs.versions.toml` (no dependency-updates plugin;
-  Renovate is configured via `renovate.json`)
+- Dependency versions are managed in the version catalog `gradle/libs.versions.toml` (no dependency-updates plugin
+  and no update bot; updates are manual)
 - `com.google.android.material:material` is required by the XML themes (`themes.xml`), even though all screens are
   Compose
 

@@ -304,6 +304,8 @@ class WidgetProfileEditorViewModelTest {
 
         // Then
         awaitDatabase { database.widgetProfileDao().findById("p1")?.name == "Clients" }
+        // Also waits for the background write, which must not outlive the database.
+        verify(timeout = 5_000, exactly = 1) { trackingService.trackAction(Events.PROFILE_CREATED) }
     }
 
     @Test
@@ -319,9 +321,9 @@ class WidgetProfileEditorViewModelTest {
         // When (runTest also fails on an exception in the background write)
         viewModel.onEditorHidden()
         store.clear()
-        withContext(Dispatchers.Default) { delay(300) }
 
         // Then
+        verify(timeout = 5_000, exactly = 1) { trackingService.trackAction(Events.PROFILE_CREATED) }
         assertEquals("Mine", database.widgetProfileDao().findById("p1")?.name)
     }
 

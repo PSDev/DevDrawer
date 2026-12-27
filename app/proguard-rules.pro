@@ -1,21 +1,22 @@
-# Rules for R8 on top of proguard-android-optimize.txt. The libraries bring their own rules, so only what is specific to
-# this app belongs here. Every rule that keeps something also lowers the obfuscation that Google Play measures.
-# Neither the unit tests nor the build notice a missing rule: try the release build on a device after changing them.
+# R8 rules for release builds, added to proguard-android-optimize.txt and the rules that the libraries bring along.
+# Neither the build nor the unit tests notice a missing rule: try the release build on a device after changing them.
 
-# Readable stack traces: Crashlytics translates them with the mapping file that the release build uploads.
+# Readable line numbers in Crashlytics; the mapping file restores the names.
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
 
-# Annotation that Play's review library refers to but does not ship; nothing reads it at runtime.
--dontwarn com.google.android.gms.common.annotation.NoNullnessRewrite
+###############################################################################################
+# Class names that are stored outside the app's code and read back by name, also after an app update. R8 may pick
+# other names in each build, so these have to stay the same.
 
-# Glance creates the widget's actions (the reload button) by reflection, but its own rule keeps only the class.
--keepclassmembers class * implements androidx.glance.appwidget.action.ActionCallback {
-    <init>();
-}
-
-# Names that are stored on the device; without these rules R8 may pick others in each build.
-# Glance stores the widget's class name to find the placed widgets again.
+# Glance stores which GlanceAppWidget belongs to which receiver, and placed widgets hold the names of their actions
+# (Glance's own rule keeps the action's class, but not the constructor that it calls by reflection).
 -keepnames class * extends androidx.glance.appwidget.GlanceAppWidget
-# The saved back stack names the routes. A precaution, in case Android restores it after an update.
+-keep class * implements androidx.glance.appwidget.action.ActionCallback { <init>(); }
+
+# Navigation 3 saves the back stack with the class names of the routes.
 -keepnames class * implements androidx.navigation3.runtime.NavKey
+
+###############################################################################################
+# An annotation that Play's review-ktx refers to but doesn't ship; nothing reads it at runtime.
+-dontwarn com.google.android.gms.common.annotation.NoNullnessRewrite

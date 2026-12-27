@@ -1,6 +1,9 @@
 package de.psdev.devdrawer.profiles.ui.editor
 
 import android.graphics.drawable.ColorDrawable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -32,11 +35,15 @@ class PackagePatternSheetTest {
         signatureHashSha256 = "key"
     )
 
+    /** Opens the sheet and types the pattern that [preview] is about. */
     private fun show(preview: PatternPreview, onPatternChange: (String) -> Unit = {}, onAdd: (String) -> Unit = {}) {
         composeTestRule.setContent {
             DevDrawerTheme {
                 PackagePatternSheet(preview = preview, onPatternChange = onPatternChange, onAdd = onAdd, onDismiss = {})
             }
+        }
+        if (preview.pattern.isNotEmpty()) {
+            composeTestRule.onNodeWithText("Package filter").performTextInput(preview.pattern)
         }
     }
 
@@ -109,6 +116,26 @@ class PackagePatternSheetTest {
 
         // Then
         assertEquals("com.mycompany.*", added)
+    }
+
+    @Test
+    fun `given a preview of the pattern entered last time, when the sheet opens, then the field is empty`() {
+        // Given: the preview only catches up with the cleared pattern after the sheet has opened
+        var preview by mutableStateOf(PatternPreview(pattern = "com.example.*", isValid = true, matchCount = 2))
+
+        // When
+        composeTestRule.setContent {
+            DevDrawerTheme {
+                PackagePatternSheet(preview = preview, onPatternChange = {}, onAdd = {}, onDismiss = {})
+            }
+        }
+        composeTestRule.waitForIdle()
+        preview = PatternPreview()
+
+        // Then
+        composeTestRule.onNodeWithText("com.example.*").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Package filter").assertExists()
+        composeTestRule.onNodeWithText("Add").assertIsNotEnabled()
     }
 
     @Config(qualifiers = "w360dp-h400dp")

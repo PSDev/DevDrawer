@@ -105,10 +105,12 @@ request. The search looks at names and package names.
 
 ### PRO-14 A pattern shows what it matches while it is typed
 
-It shows the number of matching apps and the first five by name. "Add" stays visible, also above the keyboard.
+The field is empty at first. While typing, the number of matching apps and the first five by name are shown. "Add" stays
+visible, also above the keyboard.
 
 - Test: `WidgetProfileEditorViewModelTest` › `given a package pattern, when typed, then the preview counts and lists the apps it matches`
 - Test: `PackagePatternSheetTest` › `given a pattern matching apps, when shown, then it counts and lists them and can be added`
+- Test: `PackagePatternSheetTest` › `given a preview of the pattern entered last time, when the sheet opens, then the field is empty`
 - Test: `PackagePatternSheetTest` › `given little room and many matches, when shown, then Add is still visible`
 - By hand: type `*`. Five apps and the number of the others can be scrolled to, and "Add" is above the keyboard.
 

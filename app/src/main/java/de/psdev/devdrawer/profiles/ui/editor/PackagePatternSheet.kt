@@ -58,7 +58,8 @@ fun PackagePatternSheet(
         ) {
             // The field keeps its own text: the preview is computed asynchronously, and feeding it back into the
             // field would drop or reorder characters typed quickly. It only describes the text once it caught up.
-            var text by rememberSaveable { mutableStateOf(preview.pattern) }
+            // It starts empty, not with the preview's pattern: that can still be the one entered last time.
+            var text by rememberSaveable { mutableStateOf("") }
             val upToDate = preview.pattern == text
             val invalid = upToDate && text.isNotBlank() && !preview.isValid
             // Everything but the button scrolls, so the button stays visible when the keyboard leaves little room.

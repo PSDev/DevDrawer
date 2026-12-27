@@ -134,6 +134,8 @@ de.psdev.devdrawer/
 - `com.google.android.material:material` is required by the XML themes (`themes.xml`), even though all screens are
   Compose
 
+- Release builds run R8 with resource shrinking; debug builds don't. Keep rules are in `app/proguard-rules.pro`: a class
+  whose name is stored outside the code (Glance widget and actions, navigation routes) must keep its name across updates
 - Signing config is read from `release.properties` (local) or CI env vars (`keystore_password`, `keystore_alias`,
   `keystore_alias_password`) when `CI=true`
 - `release.properties.sample` shows the expected format

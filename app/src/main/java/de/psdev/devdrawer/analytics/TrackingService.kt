@@ -2,6 +2,7 @@ package de.psdev.devdrawer.analytics
 
 import android.app.Application
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
+import androidx.annotation.Keep
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import com.google.firebase.Firebase
@@ -36,6 +37,9 @@ class TrackingService @Inject constructor(
 
     private val firebaseAnalytics: FirebaseAnalytics = Firebase.analytics
 
+    // SharedPreferences only holds its listeners weakly, so this field is what keeps the listener alive. Nothing reads it,
+    // so without @Keep R8 removes it from release builds, and answers have no effect once the listener is collected.
+    @field:Keep
     private val preferenceChangedListener =
         OnSharedPreferenceChangeListener { sharedPreferences, key ->
             logger.info { "Preference changed: $key" }

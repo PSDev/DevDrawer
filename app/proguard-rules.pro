@@ -1,51 +1,21 @@
-# Add project specific ProGuard rules here.
-# By default, the flags in this file are appended to flags specified
-# in C:\_dev\SDKs\Android/tools/proguard/proguard-android.txt
-# You can edit the include path and order by changing the proguardFiles
-# directive in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Rules for R8 on top of proguard-android-optimize.txt. The libraries bring their own rules, so only what is specific to
+# this app belongs here. Every rule that keeps something also lowers the obfuscation that Google Play measures.
+# Neither the unit tests nor the build notice a missing rule: try the release build on a device after changing them.
 
-# Add any project specific keep options here:
-
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
-
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
+# Readable stack traces: Crashlytics translates them with the mapping file that the release build uploads.
 -keepattributes SourceFile,LineNumberTable
-
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
 -renamesourcefileattribute SourceFile
 
-###############################################################################################
-# Project rules
+# Annotation that Play's review library refers to but does not ship; nothing reads it at runtime.
+-dontwarn com.google.android.gms.common.annotation.NoNullnessRewrite
 
-
-###############################################################################################
-# Keep enum values
--keep public enum * {
-    **[] $VALUES;
-    public *;
+# Glance creates the widget's actions (the reload button) by reflection, but its own rule keeps only the class.
+-keepclassmembers class * implements androidx.glance.appwidget.action.ActionCallback {
+    <init>();
 }
 
-###############################################################################################
-# Gson
-# Gson uses generic type information stored in a class file when working with fields. Proguard
-# removes such information by default, so configure it to keep all of it.
--keepattributes Signature
--keepattributes *Annotation*
-
-###############################################################################################
-# SLF4J
--dontwarn org.slf4j.**
-
-###############################################################################################
-# Don't spam
--dontnote **
+# Names that are stored on the device; without these rules R8 may pick others in each build.
+# Glance stores the widget's class name to find the placed widgets again.
+-keepnames class * extends androidx.glance.appwidget.GlanceAppWidget
+# The saved back stack names the routes. A precaution, in case Android restores it after an update.
+-keepnames class * implements androidx.navigation3.runtime.NavKey

@@ -1,51 +1,21 @@
-# Add project specific ProGuard rules here.
-# By default, the flags in this file are appended to flags specified
-# in C:\_dev\SDKs\Android/tools/proguard/proguard-android.txt
-# You can edit the include path and order by changing the proguardFiles
-# directive in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# R8 rules for release builds, added to proguard-android-optimize.txt and the rules that the libraries bring along.
 
-# Add any project specific keep options here:
-
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
-
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
+# Readable line numbers in Crashlytics; the mapping file restores the names.
 -keepattributes SourceFile,LineNumberTable
-
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
 -renamesourcefileattribute SourceFile
 
 ###############################################################################################
-# Project rules
+# Class names that are stored outside the app's code and read back by name, also after an app update. R8 may pick
+# other names in each build, so these have to stay the same.
 
+# Glance stores which GlanceAppWidget belongs to which receiver, and placed widgets hold the names of their actions
+# (Glance's own rule keeps the action's class, but not the constructor that it calls by reflection).
+-keepnames class * extends androidx.glance.appwidget.GlanceAppWidget
+-keep class * implements androidx.glance.appwidget.action.ActionCallback { <init>(); }
 
-###############################################################################################
-# Keep enum values
--keep public enum * {
-    **[] $VALUES;
-    public *;
-}
-
-###############################################################################################
-# Gson
-# Gson uses generic type information stored in a class file when working with fields. Proguard
-# removes such information by default, so configure it to keep all of it.
--keepattributes Signature
--keepattributes *Annotation*
+# Navigation 3 saves the back stack with the class names of the routes.
+-keepnames class * implements androidx.navigation3.runtime.NavKey
 
 ###############################################################################################
-# SLF4J
--dontwarn org.slf4j.**
-
-###############################################################################################
-# Don't spam
--dontnote **
+# An annotation that Play's review-ktx refers to but doesn't ship; nothing reads it at runtime.
+-dontwarn com.google.android.gms.common.annotation.NoNullnessRewrite

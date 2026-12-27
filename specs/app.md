@@ -19,9 +19,12 @@ It is "Last updated" until the user changes it.
 
 ### APP-3 The app is light, dark or follows the system
 
-It follows the system until the user changes it. The home screen widget always follows the system, see WID-9.
+It follows the system until the user changes it. The icons in the status bar stay readable, also if the system uses the
+other mode. The home screen widget always follows the system, see WID-9.
 
-- By hand: try all three in the settings.
+- Test: `SystemBarsEffectTest` › `given a light system, when the app is dark, then the system bar icons are light`
+- Test: `SystemBarsEffectTest` › `given a light system, when the app changes from dark to light, then the system bar icons are dark`
+- By hand: try all three in the settings, with the system in light and in dark mode.
 
 ### APP-4 The app can use the colours of the wallpaper
 
@@ -42,6 +45,14 @@ The links lead to the Play Store and to GitHub. If the device can't open them, a
 - Test: `TranslationCompletenessTest` › `given the English strings, when comparing with German, then no translatable string is missing`
 - Test: `TranslationCompletenessTest` › `given the English label arrays, when comparing with German, then no array is missing`
 - Test: `DialogStringResourcesTest` › `given a German locale, when showing the profile in use error, then it reads German`
+
+### APP-11 The keyboard covers no part of a page
+
+The page ends above the keyboard, so buttons at its bottom, such as "Done" in the widget setup, can be tapped while
+typing.
+
+- Test: `KeyboardPaddingTest` › `given a page above the bottom bar, when the keyboard opens, then the page ends at the keyboard`
+- By hand: type a pattern in the widget setup. "Done" is above the keyboard.
 
 ## Updates and data
 

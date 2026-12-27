@@ -6,6 +6,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.room.Room
 import de.psdev.devdrawer.MainDispatcherRule
+import de.psdev.devdrawer.analytics.Events
+import de.psdev.devdrawer.analytics.TrackingService
 import de.psdev.devdrawer.appwidget.PackageHashInfo
 import de.psdev.devdrawer.database.DevDrawerDatabase
 import de.psdev.devdrawer.database.FilterType
@@ -14,6 +16,8 @@ import de.psdev.devdrawer.database.Widget
 import de.psdev.devdrawer.database.WidgetProfile
 import de.psdev.devdrawer.fakes.FakeAppsService
 import de.psdev.devdrawer.profiles.PackageFilterRepository
+import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -43,6 +47,7 @@ class WidgetProfileEditorViewModelTest {
     val mainDispatcherRule = MainDispatcherRule(UnconfinedTestDispatcher())
 
     private lateinit var database: DevDrawerDatabase
+    private val trackingService = mockk<TrackingService>(relaxed = true)
 
     private val profile = WidgetProfile(id = "p1", name = "Mine")
     private val signatureFilter = PackageFilter(id = "f1", type = FilterType.SIGNATURE, filter = "key-a", description = "DevDrawer2", profileId = "p1")
@@ -86,7 +91,8 @@ class WidgetProfileEditorViewModelTest {
         isNew = isNew,
         database = database,
         packageFilterRepository = PackageFilterRepository(RuntimeEnvironment.getApplication(), database),
-        appsService = appsService
+        appsService = appsService,
+        trackingService = trackingService
     )
 
     @Test
@@ -245,6 +251,24 @@ class WidgetProfileEditorViewModelTest {
 
         // Then
         awaitDatabase { database.widgetProfileDao().findById("p1") == null }
+        withContext(Dispatchers.Default) { delay(300) }
+        verify(exactly = 0) { trackingService.trackAction(any()) }
+    }
+
+    @Test
+    fun `given a new profile with a filter, when the editor closes, then it is reported as created once`() = runTest {
+        // Given
+        val (viewModel, store) = ownedViewModel(isNew = true)
+
+        // When only hidden, then it is not reported yet
+        viewModel.onEditorHidden()
+        verify(exactly = 0) { trackingService.trackAction(any()) }
+
+        // When
+        store.clear()
+
+        // Then
+        verify(timeout = 5_000, exactly = 1) { trackingService.trackAction(Events.PROFILE_CREATED) }
     }
 
     @Test
@@ -280,6 +304,8 @@ class WidgetProfileEditorViewModelTest {
 
         // Then
         awaitDatabase { database.widgetProfileDao().findById("p1")?.name == "Clients" }
+        // Also waits for the background write, which must not outlive the database.
+        verify(timeout = 5_000, exactly = 1) { trackingService.trackAction(Events.PROFILE_CREATED) }
     }
 
     @Test
@@ -295,9 +321,9 @@ class WidgetProfileEditorViewModelTest {
         // When (runTest also fails on an exception in the background write)
         viewModel.onEditorHidden()
         store.clear()
-        withContext(Dispatchers.Default) { delay(300) }
 
         // Then
+        verify(timeout = 5_000, exactly = 1) { trackingService.trackAction(Events.PROFILE_CREATED) }
         assertEquals("Mine", database.widgetProfileDao().findById("p1")?.name)
     }
 

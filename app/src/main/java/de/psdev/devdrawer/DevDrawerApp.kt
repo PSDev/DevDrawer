@@ -7,7 +7,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Grid3x3
@@ -42,6 +41,8 @@ import de.psdev.devdrawer.analytics.showsAnalyticsOptIn
 import de.psdev.devdrawer.database.Widget
 import de.psdev.devdrawer.settings.SettingsViewModel
 import de.psdev.devdrawer.settings.ThemeSetting
+import de.psdev.devdrawer.ui.SystemBarsEffect
+import de.psdev.devdrawer.ui.pagePadding
 import de.psdev.devdrawer.ui.theme.DevDrawerTheme
 import kotlinx.coroutines.launch
 import mu.KotlinLogging
@@ -64,6 +65,8 @@ fun DevDrawerApp(
         ThemeSetting.LIGHT -> false
         ThemeSetting.DARK -> true
     }
+
+    SystemBarsEffect(darkTheme)
 
     val snackbarHostState = remember { SnackbarHostState() }
     val optInThanksMessage = stringResource(id = R.string.analytics_opt_in_thanks)
@@ -126,7 +129,7 @@ fun DevDrawerApp(
                     )
                 },
                 content = { innerPadding ->
-                    Column(modifier = Modifier.padding(innerPadding)) {
+                    Column(modifier = Modifier.pagePadding(innerPadding)) {
                         if (showsAnalyticsOptIn(needsOptIn, currentRoute)) {
                             AnalyticsOptInCard(onOptIn = onOptIn, onOptOut = trackingService::optOut)
                         }

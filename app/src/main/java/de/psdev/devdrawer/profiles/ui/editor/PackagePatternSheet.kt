@@ -4,7 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -54,47 +56,53 @@ fun PackagePatternSheet(
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(text = stringResource(R.string.setup_source_pattern), style = MaterialTheme.typography.titleLarge)
-            Text(
-                text = stringResource(R.string.add_filter_pattern_text),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
             // The field keeps its own text: the preview is computed asynchronously, and feeding it back into the
             // field would drop or reorder characters typed quickly. It only describes the text once it caught up.
             var text by rememberSaveable { mutableStateOf(preview.pattern) }
             val upToDate = preview.pattern == text
             val invalid = upToDate && text.isNotBlank() && !preview.isValid
-            OutlinedTextField(
-                modifier = Modifier.fillMaxWidth(),
-                value = text,
-                onValueChange = {
-                    text = it
-                    onPatternChange(it)
-                },
-                singleLine = true,
-                isError = invalid,
-                label = { Text(stringResource(R.string.packagefilter)) },
-                placeholder = { Text(stringResource(R.string.setup_source_pattern_summary)) },
-                supportingText = when {
-                    invalid -> {
-                        { Text(stringResource(R.string.pattern_invalid)) }
-                    }
-                    upToDate && text.isNotBlank() -> {
-                        { Text(pluralStringResource(R.plurals.pattern_match_count, preview.matchCount, preview.matchCount)) }
-                    }
-                    else -> null
-                },
-                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri)
-            )
-            preview.apps.forEach { AppInfoItem(appInfo = it) }
-            val hidden = preview.matchCount - preview.apps.size
-            if (hidden > 0) {
+            // Everything but the button scrolls, so the button stays visible when the keyboard leaves little room.
+            Column(
+                modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(text = stringResource(R.string.setup_source_pattern), style = MaterialTheme.typography.titleLarge)
                 Text(
-                    text = pluralStringResource(R.plurals.widget_more_apps, hidden, hidden),
+                    text = stringResource(R.string.add_filter_pattern_text),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                OutlinedTextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = text,
+                    onValueChange = {
+                        text = it
+                        onPatternChange(it)
+                    },
+                    singleLine = true,
+                    isError = invalid,
+                    label = { Text(stringResource(R.string.packagefilter)) },
+                    placeholder = { Text(stringResource(R.string.setup_source_pattern_summary)) },
+                    supportingText = when {
+                        invalid -> {
+                            { Text(stringResource(R.string.pattern_invalid)) }
+                        }
+                        upToDate && text.isNotBlank() -> {
+                            { Text(pluralStringResource(R.plurals.pattern_match_count, preview.matchCount, preview.matchCount)) }
+                        }
+                        else -> null
+                    },
+                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri)
+                )
+                preview.apps.forEach { AppInfoItem(appInfo = it) }
+                val hidden = preview.matchCount - preview.apps.size
+                if (hidden > 0) {
+                    Text(
+                        text = pluralStringResource(R.plurals.widget_more_apps, hidden, hidden),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
             Button(
                 modifier = Modifier.align(Alignment.End),

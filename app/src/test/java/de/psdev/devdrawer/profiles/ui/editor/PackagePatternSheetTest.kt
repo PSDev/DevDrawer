@@ -1,6 +1,7 @@
 package de.psdev.devdrawer.profiles.ui.editor
 
 import android.graphics.drawable.ColorDrawable
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -14,6 +15,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class PackagePatternSheetTest {
@@ -107,5 +109,18 @@ class PackagePatternSheetTest {
 
         // Then
         assertEquals("com.mycompany.*", added)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h400dp")
+    fun `given little room and many matches, when shown, then Add is still visible`() {
+        // Given: about the height that the keyboard leaves
+        val apps = (1..5).map { app("App $it", "com.example.app$it") }
+
+        // When
+        show(PatternPreview(pattern = "com.*", isValid = true, matchCount = 156, apps = apps))
+
+        // Then
+        composeTestRule.onNodeWithText("Add").assertIsDisplayed().assertIsEnabled()
     }
 }

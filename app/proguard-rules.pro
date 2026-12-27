@@ -1,4 +1,5 @@
 # R8 rules for release builds, added to proguard-android-optimize.txt and the rules that the libraries bring along.
+# Neither the build nor the unit tests notice a missing rule: try the release build on a device after changing them.
 
 # Readable line numbers in Crashlytics; the mapping file restores the names.
 -keepattributes SourceFile,LineNumberTable

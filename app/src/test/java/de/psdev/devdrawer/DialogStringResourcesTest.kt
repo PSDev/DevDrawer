@@ -5,6 +5,7 @@ import android.graphics.Color
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import de.psdev.devdrawer.appwidget.SortOrder
 import de.psdev.devdrawer.database.Widget
 import de.psdev.devdrawer.database.WidgetProfile
@@ -101,6 +102,7 @@ class DialogStringResourcesTest {
                 )
             }
         }
+        composeTestRule.onNodeWithText("Paketfilter").performTextInput("com.(")
 
         // Then
         assertTexts("Fehler: kaputt", "Kein gültiges Muster")

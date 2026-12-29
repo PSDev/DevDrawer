@@ -136,6 +136,9 @@ de.psdev.devdrawer/
 
 - Release builds run R8 with resource shrinking; debug builds don't. Keep rules are in `app/proguard-rules.pro`: a class
   whose name is stored outside the code (Glance widget and actions, navigation routes) must keep its name across updates
+- Loggers need the full name of the class that logs (`companion object : NamedKLogging(X::class.java.name)`, in a file
+  without a class `KotlinLogging.logger("de.psdev.devdrawer.XKt")`): slf4j-android-logger looks for that name in the
+  stack trace, and `KLogging()` does not find it in R8 builds. Release builds log WARN and higher
 - Signing config is read from `release.properties` (local) or CI env vars (`keystore_password`, `keystore_alias`,
   `keystore_alias_password`) when `CI=true`
 - `release.properties.sample` shows the expected format

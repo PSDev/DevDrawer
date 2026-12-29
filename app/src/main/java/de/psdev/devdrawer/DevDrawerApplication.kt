@@ -9,14 +9,14 @@ import dagger.hilt.android.HiltAndroidApp
 import de.psdev.devdrawer.appwidget.CleanupWidgetsWorker
 import de.psdev.devdrawer.appwidget.UpdateWidgetsWorker
 import de.psdev.devdrawer.receivers.AppInstallationReceiver
-import mu.KLogging
+import mu.NamedKLogging
 import javax.inject.Inject
 import kotlin.system.measureTimeMillis
 
 @HiltAndroidApp
 class DevDrawerApplication : Application(), Configuration.Provider {
 
-    companion object : KLogging();
+    companion object : NamedKLogging(DevDrawerApplication::class.java.name);
 
     @Inject
     lateinit var workerFactory: HiltWorkerFactory

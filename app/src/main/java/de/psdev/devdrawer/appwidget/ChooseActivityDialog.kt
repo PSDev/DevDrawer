@@ -11,12 +11,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import de.psdev.devdrawer.R
 import de.psdev.devdrawer.ui.theme.DevDrawerTheme
-import mu.KLogging
+import mu.NamedKLogging
 
 /** Lets the user pick which screen of an app to open from the widget; opens it directly when there is only one. */
 class ChooseActivityDialog : ComponentActivity() {
 
-    companion object : KLogging() {
+    companion object : NamedKLogging(ChooseActivityDialog::class.java.name) {
         const val EXTRA_PACKAGE_NAME = "packageName"
 
         @JvmStatic

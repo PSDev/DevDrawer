@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import mu.KLogging
+import mu.NamedKLogging
 import javax.inject.Inject
 
 @HiltViewModel
@@ -27,7 +27,7 @@ class SettingsViewModel @Inject constructor(
     private val remoteConfigService: RemoteConfigService,
     private val sharedPreferences: SharedPreferences
 ): ViewModel() {
-    companion object: KLogging()
+    companion object : NamedKLogging(SettingsViewModel::class.java.name)
 
     val persistedSettings: StateFlow<Settings> = callbackFlow {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { sharedPreferences, _ ->

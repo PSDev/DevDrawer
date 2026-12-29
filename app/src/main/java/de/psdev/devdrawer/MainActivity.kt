@@ -17,11 +17,11 @@ import dagger.hilt.android.AndroidEntryPoint
 import de.psdev.devdrawer.receivers.PinnedWidgets
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
-import mu.KLogging
+import mu.NamedKLogging
 
 @AndroidEntryPoint
 class MainActivity : BaseActivity() {
-    companion object : KLogging() {
+    companion object : NamedKLogging(MainActivity::class.java.name) {
         /** Set by the widget's empty state: open the widget's setup instead of its editor. */
         const val EXTRA_OPEN_SETUP = "open_setup"
 

@@ -11,7 +11,7 @@ import com.google.android.play.core.ktx.requestReview
 import com.google.android.play.core.review.ReviewManagerFactory
 import de.psdev.devdrawer.config.RemoteConfigService
 import de.psdev.devdrawer.database.DevDrawerDatabase
-import mu.KLogging
+import mu.NamedKLogging
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -22,7 +22,7 @@ class ReviewManager @Inject constructor(
     private val devDrawerDatabase: DevDrawerDatabase,
     private val sharedPreferences: SharedPreferences
 ) {
-    companion object : KLogging() {
+    companion object : NamedKLogging(ReviewManager::class.java.name) {
         const val PREF_KEY_LAST_LAUNCH_MILLIS = "feature_inappreview_last_launch"
         const val KEY_ENABLED = "feature_inappreview_enabled"
         const val KEY_MIN_WIDGETS = "feature_inappreview_minwidgets"

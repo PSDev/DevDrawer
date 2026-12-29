@@ -10,7 +10,7 @@ import okio.HashingSink
 import okio.blackholeSink
 import okio.buffer
 
-val logger = KotlinLogging.logger("AppInfo")
+private val logger = KotlinLogging.logger("de.psdev.devdrawer.appwidget.AppInfoKt")
 
 data class AppInfo(
     val name: String,

@@ -7,13 +7,13 @@ import com.google.firebase.remoteconfig.remoteConfigSettings
 import de.psdev.devdrawer.BuildConfig
 import de.psdev.devdrawer.R
 import de.psdev.devdrawer.utils.await
-import mu.KLogging
+import mu.NamedKLogging
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class RemoteConfigService @Inject constructor() {
-    companion object : KLogging()
+    companion object : NamedKLogging(RemoteConfigService::class.java.name)
 
     private val remoteConfig by lazy { Firebase.remoteConfig }
 

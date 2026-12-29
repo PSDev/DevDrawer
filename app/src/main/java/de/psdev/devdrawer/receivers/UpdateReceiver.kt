@@ -8,11 +8,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import mu.KLogging
+import mu.NamedKLogging
 
 /** Reloads every placed widget, e.g. after an app was installed or a widget or profile changed. */
 class UpdateReceiver: BroadcastReceiver() {
-    companion object: KLogging() {
+    companion object : NamedKLogging(UpdateReceiver::class.java.name) {
 
         @JvmStatic
         fun intent(context: Context): Intent = Intent(context, UpdateReceiver::class.java)

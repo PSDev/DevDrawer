@@ -15,7 +15,7 @@ import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import de.psdev.devdrawer.database.DevDrawerDatabase
-import mu.KLogging
+import mu.NamedKLogging
 import java.util.concurrent.TimeUnit
 
 @HiltWorker
@@ -24,7 +24,7 @@ class CleanupWidgetsWorker @AssistedInject constructor(
     @Assisted workerParams: WorkerParameters,
     private val devDrawerDatabase: DevDrawerDatabase
 ) : CoroutineWorker(context, workerParams) {
-    companion object : KLogging() {
+    companion object : NamedKLogging(CleanupWidgetsWorker::class.java.name) {
         @JvmField
         val TAG: String = CleanupWidgetsWorker::class.java.simpleName
 

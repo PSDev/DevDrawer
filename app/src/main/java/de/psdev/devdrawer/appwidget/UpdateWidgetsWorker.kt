@@ -11,7 +11,7 @@ import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import de.psdev.devdrawer.receivers.UpdateReceiver
-import mu.KLogging
+import mu.NamedKLogging
 import java.util.concurrent.TimeUnit
 
 
@@ -20,7 +20,7 @@ class UpdateWidgetsWorker @AssistedInject constructor(
     @Assisted appContext: Context,
     @Assisted workerParams: WorkerParameters
 ) : CoroutineWorker(appContext, workerParams) {
-    companion object : KLogging() {
+    companion object : NamedKLogging(UpdateWidgetsWorker::class.java.name) {
         private val TAG: String = UpdateWidgetsWorker::class.java.simpleName
 
         fun enableWorker(application: Application) {

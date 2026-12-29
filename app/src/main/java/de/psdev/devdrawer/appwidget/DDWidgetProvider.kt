@@ -4,14 +4,14 @@ import android.content.Context
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import de.psdev.devdrawer.appwidget.glance.DevDrawerGlanceWidget
-import mu.KLogging
+import mu.NamedKLogging
 
 /**
  * NOTE: Never rename this as it will break existing widgets.
  */
 class DDWidgetProvider : GlanceAppWidgetReceiver() {
 
-    companion object : KLogging()
+    companion object : NamedKLogging(DDWidgetProvider::class.java.name)
 
     override val glanceAppWidget: GlanceAppWidget = DevDrawerGlanceWidget()
 

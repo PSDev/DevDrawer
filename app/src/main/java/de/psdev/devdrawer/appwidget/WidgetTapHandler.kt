@@ -12,12 +12,12 @@ import androidx.core.net.toUri
 import de.psdev.devdrawer.R
 import de.psdev.devdrawer.receivers.UpdateReceiver
 import de.psdev.devdrawer.utils.Constants
-import mu.KLogging
+import mu.NamedKLogging
 
 /** Carries out a tap on a widget row, and tells the user when it can't instead of silently doing nothing. */
 class WidgetTapHandler(private val context: Context) {
 
-    companion object : KLogging()
+    companion object : NamedKLogging(WidgetTapHandler::class.java.name)
 
     fun handle(packageName: String, launchType: Int, askForScreen: Boolean) {
         val applicationInfo = applicationInfoOf(packageName)

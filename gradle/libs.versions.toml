@@ -29,7 +29,7 @@ androidxComposeBom = "2026.12.00"
 androidx-glance = "1.2.0"
 androidx-room = "2.8.5"
 androidx-work = "2.12.0"
-slf4jAndroidLogger = "1.0.5"
+slf4jAndroidLogger = "2.0.0"
 nav3 = "1.2.2"
 
 [libraries]

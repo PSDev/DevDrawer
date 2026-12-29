@@ -12,7 +12,7 @@ import com.google.firebase.analytics.logEvent
 import de.psdev.devdrawer.config.RemoteConfigService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import mu.KLogging
+import mu.NamedKLogging
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,7 +21,7 @@ class TrackingService @Inject constructor(
     private val application: Application,
     private val remoteConfigService: RemoteConfigService,
 ) {
-    companion object: KLogging() {
+    companion object : NamedKLogging(TrackingService::class.java.name) {
         const val PREF_KEY_OPTED_IN = "feature_analytics_opted_in"
         const val PREF_KEY_OPTED_IN_TIME = "feature_analytics_opted_in_time"
         const val CONFIG_KEY_ENABLED = "feature_analytics_enabled"

@@ -9,7 +9,7 @@ import com.google.android.play.core.install.model.UpdateAvailability
 import com.google.android.play.core.ktx.isFlexibleUpdateAllowed
 import com.google.android.play.core.ktx.isImmediateUpdateAllowed
 import dagger.hilt.android.qualifiers.ApplicationContext
-import mu.KLogging
+import mu.NamedKLogging
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -17,7 +17,7 @@ import javax.inject.Singleton
 class UpdateManager @Inject constructor(
     @param:ApplicationContext private val context: Context
 ) {
-    companion object : KLogging() {
+    companion object : NamedKLogging(UpdateManager::class.java.name) {
         const val REQUEST_CODE_UPDATE = 1001
     }
 

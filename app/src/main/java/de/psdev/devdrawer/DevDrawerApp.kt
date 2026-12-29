@@ -47,7 +47,7 @@ import de.psdev.devdrawer.ui.theme.DevDrawerTheme
 import kotlinx.coroutines.launch
 import mu.KotlinLogging
 
-private val logger = KotlinLogging.logger { }
+private val logger = KotlinLogging.logger("de.psdev.devdrawer.DevDrawerAppKt")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

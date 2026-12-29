@@ -4,12 +4,12 @@ import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import mu.KLogging
+import mu.NamedKLogging
 
 /** Called by the launcher once the user confirms placing a widget requested from inside the app. */
 class PinWidgetSuccessReceiver : BroadcastReceiver() {
 
-    companion object : KLogging() {
+    companion object : NamedKLogging(PinWidgetSuccessReceiver::class.java.name) {
         fun intent(context: Context): Intent = Intent(context, PinWidgetSuccessReceiver::class.java)
     }
 
